@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'title' => 'Polityka prywatności',
+    'introduction_title' => '1. Wprowadzenie',
+    'introduction_text' => 'W ' . site_name() . ' zobowiązujemy się chronić i szanować Twoją prywatność. Niniejsza polityka prywatności wyjaśnia, w jaki sposób gromadzimy, wykorzystujemy, ujawniamy i chronimy Twoje dane osobowe, gdy korzystasz z naszej strony internetowej i swojego konta bankowego online. Korzystając z naszej strony, akceptujesz praktyki opisane w tej polityce.',
+    'information_collection_title' => '2. Informacje, które zbieramy',
+    'information_collection_text' => 'Możemy zbierać i przetwarzać następujące informacje na Twój temat:',
+    'information_collection_list' => [
+        'Informacje, które podajesz nam bezpośrednio, takie jak imię i nazwisko, adres, adres e-mail, numer telefonu, informacje finansowe itp.',
+        'Informacje zbierane automatycznie podczas korzystania z naszej strony, w tym adres IP, typ przeglądarki, odwiedzane strony oraz czas trwania wizyty.',
+        'Informacje od osób trzecich, takich jak partnerzy handlowi lub źródła publiczne.',
+    ],
+    'information_use_title' => '3. Wykorzystanie Twoich informacji',
+    'information_use_text' => 'Wykorzystujemy zbierane informacje w celu:',
+    'information_use_list' => [
+        'Otwierania i zarządzania Twoim kontem bankowym, kartą oraz operacjami (przelewy, ruchy na koncie).',
+        'Ulepszania naszej strony internetowej i usług, w szczególności poprzez analizę sposobu korzystania ze strony i personalizację Twojego doświadczenia.',
+        'Komunikacji z Tobą, w szczególności w celu informowania o stanie konta, aktualizacjach naszych usług i ofertach promocyjnych.',
+        'Wypełniania naszych zobowiązań prawnych i regulacyjnych, w tym obowiązków weryfikacji tożsamości (KYC).',
+    ],
+    'information_sharing_title' => '4. Udostępnianie Twoich informacji',
+    'information_sharing_text' => 'Możemy udostępniać Twoje dane osobowe:',
+    'information_sharing_list' => [
+        'Naszymi partnerami i dostawcami usług, którzy pomagają nam świadczyć i ulepszać nasze usługi bankowe.',
+        'Innymi instytucjami finansowymi w celu realizacji Twoich operacji bankowych i zarządzania ryzykiem finansowym.',
+        'Organom regulacyjnym i rządowym, gdy jest to wymagane przez prawo, w szczególności w ramach naszych obowiązków w zakresie przeciwdziałania praniu pieniędzy.',
+        'Osobom trzecim w ramach transakcji handlowej, takiej jak fuzja, przejęcie lub sprzedaż aktywów.',
+    ],
+    'information_security_title' => '5. Bezpieczeństwo Twoich informacji',
+    'information_security_text' => 'Wdrażamy odpowiednie techniczne i organizacyjne środki bezpieczeństwa w celu ochrony Twoich danych osobowych przed utratą, niewłaściwym wykorzystaniem, nieuprawnionym dostępem, ujawnieniem, zmianą i zniszczeniem. Jednak absolutne bezpieczeństwo informacji przesyłanych przez Internet nie może być gwarantowane.',
+    'your_rights_title' => '6. Twoje prawa',
+    'your_rights_text' => 'Masz prawo do:',
+    'your_rights_list' => [
+        'Dostępu do posiadanych przez nas danych osobowych.',
+        'Żądania korekty Twoich danych osobowych, jeśli są nieprawidłowe lub niekompletne.',
+        'Żądania usunięcia Twoich danych osobowych, z zastrzeżeniem pewnych warunków.',
+        'Sprzeciwu wobec przetwarzania Twoich danych osobowych w określonych okolicznościach.',
+        'Wycofania zgody na przetwarzanie Twoich danych osobowych w dowolnym momencie, gdy przetwarzanie opiera się na Twojej zgodzie.',
+    ],
+    'your_rights_contact' => 'Aby skorzystać ze swoich praw, skontaktuj się z nami pod adresem e-mail podanym w sekcji „Kontakt” poniżej.',
+    'policy_updates_title' => '7. Zmiany niniejszej polityki prywatności',
+    'policy_updates_text' => 'Możemy od czasu do czasu aktualizować niniejszą politykę prywatności, aby odzwierciedlić zmiany w naszych praktykach i usługach. Zachęcamy do regularnego sprawdzania tej strony w celu zapoznania się z aktualizacjami. Data ostatniej aktualizacji jest wskazana na górze niniejszej polityki.',
+    'contact_title' => '8. Kontakt',
+    'contact_text' => 'Jeśli masz pytania, wątpliwości lub prośby dotyczące niniejszej polityki prywatności lub sposobu, w jaki przetwarzamy Twoje dane osobowe, skontaktuj się z nami:',
+    'contact_details' => [
+        site_name(),
+        'Adres: ' . site_address(),
+        'E-mail: ' . site_email(),
+        'Telefon: ' . site_phone() . ' ',
+    ],
+];

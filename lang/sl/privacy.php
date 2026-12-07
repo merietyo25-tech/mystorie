@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'title' => 'Politika zasebnosti',
+    'introduction_title' => '1. Uvod',
+    'introduction_text' => 'Pri ' . site_name() . ' se zavezujemo, da bomo varovali in spoštovali vašo zasebnost. Ta politika zasebnosti pojasnjuje, kako zbiramo, uporabljamo, razkrivamo in varujemo vaše osebne podatke, ko uporabljate našo spletno stran in svoj spletni bančni račun. Z uporabo naše strani sprejemate prakse, opisane v tej politiki.',
+    'information_collection_title' => '2. Podatki, ki jih zbiramo',
+    'information_collection_text' => 'O vas lahko zbiramo in obdelujemo naslednje podatke:',
+    'information_collection_list' => [
+        'Podatke, ki nam jih posredujete neposredno, kot so ime, naslov, e-poštni naslov, telefonska številka, finančni podatki itd.',
+        'Podatke, ki se zbirajo samodejno, ko uporabljate našo stran, vključno z vašim naslovom IP, vrsto brskalnika, obiskanimi stranmi in trajanjem obiska.',
+        'Podatke tretjih oseb, kot so poslovni partnerji ali javni viri.',
+    ],
+    'information_use_title' => '3. Uporaba vaših podatkov',
+    'information_use_text' => 'Zbrane podatke uporabljamo za:',
+    'information_use_list' => [
+        'Odprtje in upravljanje vašega bančnega računa, kartice in vaših transakcij (nakazila, promet na računu).',
+        'Izboljševanje naše spletne strani in storitev, tudi z analizo uporabe strani in prilagajanjem vaše izkušnje.',
+        'Komunikacijo z vami, zlasti za obveščanje o stanju vašega računa, posodobitvah naših storitev in promocijskih ponudbah.',
+        'Izpolnjevanje naših zakonskih in regulativnih obveznosti, vključno z obveznostmi preverjanja identitete (KYC).',
+    ],
+    'information_sharing_title' => '4. Deljenje vaših podatkov',
+    'information_sharing_text' => 'Vaše osebne podatke lahko delimo z:',
+    'information_sharing_list' => [
+        'Našimi partnerji in ponudniki storitev, ki nam pomagajo zagotavljati in izboljševati naše bančne storitve.',
+        'Drugimi finančnimi institucijami za obdelavo vaših bančnih transakcij in obvladovanje finančnih tveganj.',
+        'Regulativnimi in vladnimi organi, kadar to zahteva zakon, tudi v okviru naših obveznosti na področju preprečevanja pranja denarja.',
+        'Tretjimi osebami v okviru poslovne transakcije, kot je združitev, prevzem ali prodaja sredstev.',
+    ],
+    'information_security_title' => '5. Varnost vaših podatkov',
+    'information_security_text' => 'Izvajamo ustrezne tehnične in organizacijske varnostne ukrepe za zaščito vaših osebnih podatkov pred izgubo, zlorabo, nepooblaščenim dostopom, razkritjem, spremembo in uničenjem. Vendar absolutne varnosti podatkov, ki se prenašajo prek interneta, ni mogoče zagotoviti.',
+    'your_rights_title' => '6. Vaše pravice',
+    'your_rights_text' => 'Imate pravico do:',
+    'your_rights_list' => [
+        'Dostopa do vaših osebnih podatkov, ki jih hranimo.',
+        'Zahteve za popravek vaših osebnih podatkov, če so netočni ali nepopolni.',
+        'Zahteve za izbris vaših osebnih podatkov pod določenimi pogoji.',
+        'Ugovora zoper obdelavo vaših osebnih podatkov v določenih okoliščinah.',
+        'Preklica soglasja za obdelavo osebnih podatkov kadar koli, kadar obdelava temelji na vašem soglasju.',
+    ],
+    'your_rights_contact' => 'Za uveljavljanje svojih pravic nas kontaktirajte na e-poštni naslov, naveden spodaj v razdelku »Kontakt«.',
+    'policy_updates_title' => '7. Spremembe te politike zasebnosti',
+    'policy_updates_text' => 'To politiko zasebnosti lahko občasno posodobimo, da odraža spremembe naših praks in storitev. Priporočamo, da to stran redno preverjate. Datum zadnje posodobitve je naveden na vrhu te politike.',
+    'contact_title' => '8. Kontakt',
+    'contact_text' => 'Če imate kakršna koli vprašanja, pomisleke ali zahteve glede te politike zasebnosti ali načina, kako ravnamo z vašimi osebnimi podatki, nas kontaktirajte na:',
+    'contact_details' => [
+        site_name(),
+        'Naslov: ' . site_address(),
+        'E-pošta: ' . site_email(),
+        'Telefon: ' . site_phone() . ' ',
+    ],
+];

@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'title' => 'Politique de confidentialité',
+    'introduction_title' => '1. Introduction',
+    'introduction_text' => 'Chez ' . site_name() . ', nous nous engageons à protéger et à respecter votre vie privée. Cette politique de confidentialité explique comment nous collectons, utilisons, divulguons et protégeons vos informations personnelles lorsque vous utilisez notre site web et votre compte bancaire en ligne. En utilisant notre site, vous acceptez les pratiques décrites dans cette politique.',
+    'information_collection_title' => '2. Informations que nous collectons',
+    'information_collection_text' => 'Nous pouvons collecter et traiter les informations suivantes vous concernant :',
+    'information_collection_list' => [
+        'Informations que vous nous fournissez directement, telles que votre nom, adresse, adresse e-mail, numéro de téléphone, informations financières, etc.',
+        'Informations collectées automatiquement lorsque vous utilisez notre site, y compris votre adresse IP, le type de navigateur, les pages que vous visitez, et la durée de votre visite.',
+        'Informations provenant de tiers, telles que des partenaires commerciaux ou des sources publiques.',
+    ],
+    'information_use_title' => '3. Utilisation de vos informations',
+    'information_use_text' => 'Nous utilisons les informations que nous collectons pour :',
+    'information_use_list' => [
+        'Ouvrir et gérer votre compte bancaire, votre carte et vos opérations (virements, mouvements de compte).',
+        'Améliorer notre site web et nos services, notamment en analysant la façon dont vous utilisez notre site et en personnalisant votre expérience.',
+        'Communiquer avec vous, notamment pour vous informer de l\'état de votre compte, des mises à jour de nos services et des offres promotionnelles.',
+        'Respecter nos obligations légales et réglementaires, y compris nos obligations de vérification d\'identité (KYC).',
+    ],
+    'information_sharing_title' => '4. Partage de vos informations',
+    'information_sharing_text' => 'Nous pouvons partager vos informations personnelles avec :',
+    'information_sharing_list' => [
+        'Nos partenaires et prestataires de services qui nous aident à fournir et à améliorer nos services bancaires.',
+        'Les autres institutions financières pour traiter vos opérations bancaires et gérer les risques financiers.',
+        'Les autorités réglementaires et gouvernementales lorsque cela est requis par la loi, notamment dans le cadre de nos obligations de lutte contre le blanchiment de capitaux.',
+        'Les tiers dans le cadre d\'une transaction commerciale, telle qu\'une fusion, une acquisition ou une vente d\'actifs.',
+    ],
+    'information_security_title' => '5. Sécurité de vos informations',
+    'information_security_text' => 'Nous mettons en place des mesures de sécurité techniques et organisationnelles appropriées pour protéger vos informations personnelles contre toute perte, utilisation abusive, accès non autorisé, divulgation, altération et destruction. Cependant, la sécurité absolue des informations transmises via Internet ne peut être garantie.',
+    'your_rights_title' => '6. Vos droits',
+    'your_rights_text' => 'Vous avez le droit de :',
+    'your_rights_list' => [
+        'Accéder à vos informations personnelles que nous détenons.',
+        'Demander la correction de vos informations personnelles si elles sont inexactes ou incomplètes.',
+        'Demander la suppression de vos informations personnelles, sous réserve de certaines conditions.',
+        'Vous opposer au traitement de vos informations personnelles dans certaines circonstances.',
+        'Retirer votre consentement au traitement de vos informations personnelles à tout moment, lorsque le traitement est basé sur votre consentement.',
+    ],
+    'your_rights_contact' => 'Pour exercer vos droits, veuillez nous contacter à l\'adresse e-mail indiquée dans la section "Contact" ci-dessous.',
+    'policy_updates_title' => '7. Modifications de cette politique de confidentialité',
+    'policy_updates_text' => 'Nous pouvons mettre à jour cette politique de confidentialité de temps à autre pour refléter les changements dans nos pratiques et services. Nous vous encourageons à consulter régulièrement cette page pour prendre connaissance des mises à jour. La date de la dernière mise à jour est indiquée en haut de cette politique.',
+    'contact_title' => '8. Contact',
+    'contact_text' => 'Si vous avez des questions, des préoccupations ou des demandes concernant cette politique de confidentialité ou la façon dont nous traitons vos informations personnelles, veuillez nous contacter à :',
+    'contact_details' => [
+        site_name(),
+        'Adresse : ' . site_address(),
+        'E-mail : ' . site_email(),
+        'Téléphone : ' . site_phone() . ' ',
+    ],
+];

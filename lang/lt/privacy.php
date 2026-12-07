@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'title' => 'Privatumo politika',
+    'introduction_title' => '1. Įvadas',
+    'introduction_text' => '„' . site_name() . '“ įsipareigoja saugoti ir gerbti jūsų privatumą. Šioje privatumo politikoje paaiškinama, kaip renkame, naudojame, atskleidžiame ir saugome jūsų asmeninę informaciją, kai naudojatės mūsų svetaine ir savo internetine banko sąskaita. Naudodamiesi svetaine, sutinkate su šioje politikoje aprašytomis praktikomis.',
+    'information_collection_title' => '2. Informacija, kurią renkame',
+    'information_collection_text' => 'Mes galime rinkti ir apdoroti šią informaciją apie jus:',
+    'information_collection_list' => [
+        'Informacija, kurią mums pateikiate tiesiogiai, pvz., jūsų vardas, adresas, el. pašto adresas, telefono numeris, finansinė informacija ir kt.',
+        'Informacija, renkama automatiškai, kai naudojatės mūsų svetaine, įskaitant jūsų IP adresą, naršyklės tipą, puslapius, kuriuose lankotės, ir apsilankymo trukmę.',
+        'Informacija iš trečiųjų šalių, pvz., verslo partnerių ar viešų šaltinių.',
+    ],
+    'information_use_title' => '3. Jūsų informacijos naudojimas',
+    'information_use_text' => 'Mes naudojame informaciją, kurią renkame:',
+    'information_use_list' => [
+        'Atidaryti ir valdyti jūsų banko sąskaitą, kortelę ir operacijas (pervedimus, sąskaitos judėjimus).',
+        'Tobulinti mūsų svetainę ir paslaugas, įskaitant analizę, kaip naudojatės mūsų svetaine, ir individualizuojant jūsų patirtį.',
+        'Bendrauti su jumis, visų pirma informuoti apie jūsų sąskaitos būseną, mūsų paslaugų atnaujinimus ir reklamines pasiūlymus.',
+        'Laikytis mūsų teisinių ir reguliavimo įsipareigojimų, įskaitant tapatybės patvirtinimo (KYC) pareigas.',
+    ],
+    'information_sharing_title' => '4. Dalinamės informacija',
+    'information_sharing_text' => 'Mes galime dalytis jūsų asmenine informacija su:',
+    'information_sharing_list' => [
+        'Mūsų partneriais ir paslaugų teikėjais, kurie padeda teikti ir tobulinti mūsų bankines paslaugas.',
+        'Kitomis finansų įstaigomis, kad būtų apdorotos jūsų bankinės operacijos ir valdoma finansinė rizika.',
+        'Reguliavimo ir vyriausybinėmis institucijomis, kai to reikalaujama pagal įstatymą, įskaitant kovos su pinigų plovimu įsipareigojimų kontekste.',
+        'Trečiosiomis šalimis komercinio sandorio, pavyzdžiui, susijungimo, turto įsigijimo ar pardavimo, kontekste.',
+    ],
+    'information_security_title' => '5. Jūsų informacijos saugumas',
+    'information_security_text' => 'Mes įgyvendiname tinkamas technines ir organizacines saugumo priemones, kad apsaugotume jūsų asmeninę informaciją nuo praradimo, netinkamo naudojimo, neteisėtos prieigos, atskleidimo, pakeitimo ir sunaikinimo. Tačiau absoliutus internetu perduodamos informacijos saugumas negali būti garantuotas.',
+    'your_rights_title' => '6. Tavo teisės',
+    'your_rights_text' => 'Jūs turite teisę:',
+    'your_rights_list' => [
+        'Pasiekite savo asmeninę informaciją, kurią mes turime.',
+        'Prašyti ištaisyti savo asmeninę informaciją, jei ji netiksli arba neišsami.',
+        'Prašyti ištrinti savo asmeninę informaciją, laikantis tam tikrų sąlygų.',
+        'Neprieštarauti jūsų asmeninės informacijos tvarkymui tam tikromis aplinkybėmis.',
+        'Bet kada atšaukti savo sutikimą tvarkyti savo asmeninę informaciją, jei tvarkymas grindžiamas jūsų sutikimu.',
+    ],
+    'your_rights_contact' => 'Norėdami pasinaudoti savo teisėmis, susisiekite su mumis el. pašto adresu, nurodytu toliau esančioje skiltyje "Kontaktai".',
+    'policy_updates_title' => '7. Šios privatumo politikos pakeitimai',
+    'policy_updates_text' => 'Mes galime karts nuo karto atnaujinti šią privatumo politiką, kad atspindėtų mūsų praktikos ir paslaugų pokyčius. Rekomenduojame reguliariai tikrinti šį puslapį, kad gautumėte atnaujinimų. Paskutinio atnaujinimo data nurodyta šios politikos viršuje.',
+    'contact_title' => '8. Kontaktas',
+    'contact_text' => 'Jei turite klausimų, rūpesčių ar prašymų dėl šios privatumo politikos arba kaip elgiamės su jūsų asmenine informacija, susisiekite su mumis adresu:',
+    'contact_details' => [
+        site_name(),
+        'Adresas: ' . site_address(),
+        'El. paštas: ' . site_email(),
+        'Telefonas: ' . site_phone() . ' ',
+    ],
+];

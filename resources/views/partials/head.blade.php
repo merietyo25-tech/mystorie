@@ -11,11 +11,11 @@
     @endforeach
     {{-- Favicons generes depuis le logo configure en admin (route /site-icon-*.png),
          et non plus un PNG fige dans assets/. --}}
-    <link rel="icon" type="image/png" sizes="32x32" href="/site-icon-32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/site-icon-16.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="/site-icon-192.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/site-icon-180.png">
-    <link rel="shortcut icon" type="image/png" href="/site-icon-32.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/site-icon-32.png?v={{ site_icon_version() }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="/site-icon-16.png?v={{ site_icon_version() }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="/site-icon-192.png?v={{ site_icon_version() }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="/site-icon-180.png?v={{ site_icon_version() }}">
+    <link rel="shortcut icon" type="image/png" href="/site-icon-32.png?v={{ site_icon_version() }}">
 
     <!-- Fonts: Outfit + Fraunces -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

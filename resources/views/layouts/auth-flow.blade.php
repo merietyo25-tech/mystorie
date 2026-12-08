@@ -8,8 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="{{ site_name() }}">
-<link rel="icon" type="image/png" sizes="192x192" href="/site-icon-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/site-icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/site-icon-192.png?v={{ site_icon_version() }}">
+<link rel="apple-touch-icon" sizes="180x180" href="/site-icon-180.png?v={{ site_icon_version() }}">
 <title>@yield('title') — {{ site_name() }}</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">

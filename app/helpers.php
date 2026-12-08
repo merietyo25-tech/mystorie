@@ -33,6 +33,38 @@ if (! function_exists('site_identity')) {
     }
 }
 
+if (! function_exists('site_icon_version')) {
+    /**
+     * Jeton de version des icones /site-icon-*.png, a ajouter en ?v= aux URL.
+     * Il change avec le logo televerse (chemin + date du fichier) et avec l algorithme
+     * de generation : telephones et navigateurs, qui gardent tres longtemps l icone
+     * d une app installee, recuperent ainsi la nouvelle.
+     */
+    function site_icon_version(): string
+    {
+        static $v = null;
+        if ($v !== null) {
+            return $v;
+        }
+
+        $parts = ['icon-v2'];
+        try {
+            $c    = site_identity();
+            $disk = \Illuminate\Support\Facades\Storage::disk('public');
+            foreach (array_filter([$c?->logo_light_path, $c?->logo_dark_path]) as $p) {
+                if ($disk->exists($p)) {
+                    $parts[] = $p . '@' . $disk->lastModified($p);
+                    break;
+                }
+            }
+        } catch (\Throwable $e) {
+            // pas de base / disque : version par defaut
+        }
+
+        return $v = substr(md5(implode('|', $parts)), 0, 10);
+    }
+}
+
 if (! function_exists('site_config_fallback')) {
     /**
      * Lecture defensive de la config : elle n'est pas encore montee tres tot

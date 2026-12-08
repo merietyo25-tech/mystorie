@@ -15,11 +15,11 @@
 
   <link rel="manifest" href="{{ route('pwa.manifest') }}">
   {{-- Icônes PWA --}}
-  <link rel="apple-touch-icon" sizes="180x180" href="/site-icon-180.png">
-  <link rel="icon" type="image/png" sizes="512x512" href="/site-icon-512.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="/site-icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/site-icon-180.png?v={{ site_icon_version() }}">
+  <link rel="icon" type="image/png" sizes="512x512" href="/site-icon-512.png?v={{ site_icon_version() }}">
+  <link rel="icon" type="image/png" sizes="192x192" href="/site-icon-192.png?v={{ site_icon_version() }}">
   {{-- Couvre favicon.ico vide pour les navigateurs/crawlers qui le demandent --}}
-  <link rel="shortcut icon" href="/site-icon-192.png" type="image/png">
+  <link rel="shortcut icon" href="/site-icon-192.png?v={{ site_icon_version() }}" type="image/png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

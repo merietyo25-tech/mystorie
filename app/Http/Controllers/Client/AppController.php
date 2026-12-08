@@ -349,7 +349,12 @@ class AppController extends Controller
      * Le rendu est mis en cache sur disque ; la cle integre la date du fichier source,
      * donc un nouveau televersement invalide automatiquement l ancienne icone.
      */
-    public function siteIcon(int $size)
+    public function siteIconMaskable(int $size)
+    {
+        return $this->siteIcon($size, true);
+    }
+
+    public function siteIcon(int $size, bool $maskable = false)
     {
         // 16 et 32 sont les tailles de favicon usuelles : on descend jusque-la,
         // sinon un favicon 16px serait genere en 48 puis reduit par le navigateur.
@@ -376,7 +381,8 @@ class AppController extends Controller
         }
 
         $cacheFile = storage_path(
-            'app/site-icons/' . md5($rel . '|' . $disk->lastModified($rel)) . "-{$size}.png"
+            'app/site-icons/' . md5('v2|' . $rel . '|' . $disk->lastModified($rel))
+            . ($maskable ? '-maskable' : '') . "-{$size}.png"
         );
 
         if (! is_file($cacheFile)) {
@@ -385,39 +391,8 @@ class AppController extends Controller
             $src = @imagecreatefromstring($disk->get($rel));
             abort_unless($src !== false, 404);
 
-            // Beaucoup de logos sont livres avec une large marge vide. Sans la retirer,
-            // le contenu utile n occupe qu une fraction du cadre et devient illisible en
-            // 16 ou 32 px. On detecte la couleur de fond aux quatre coins et on rogne les
-            // bords uniformes avant de redimensionner.
-            [$sx, $sy, $sw, $sh] = $this->trimUniformBorder($src);
-
-            // En icone (favicon comme icone d application), un logotype large est
-            // illisible : le texte se reduit a une bouillie de pixels. On garde alors le
-            // seul symbole, place par convention a gauche du texte, via un recadrage
-            // carre sur ce bord.
-            if ($sh > 0 && ($sw / $sh) > 1.5) {
-                $sw = $sh;
-            }
-
-            // Fond aux couleurs de la marque (vert --navy de royal.css).
-            $canvas = imagecreatetruecolor($size, $size);
-            imagefill($canvas, 0, 0, imagecolorallocate($canvas, 0x0E, 0x3B, 0x2E));
-
-            // Un logo deja carre est presque toujours une icone concue comme telle :
-            // on remplit le cadre. Un logotype large est encastre a 80% pour survivre
-            // au rognage circulaire d Android (maskable).
-            $isSquare = $sh > 0 && abs(($sw / $sh) - 1) < 0.1;
-            $box      = (int) round($size * ($isSquare ? 1.0 : 0.80));
-            $ratio = min($box / $sw, $box / $sh);
-            $dw    = (int) round($sw * $ratio);
-            $dh    = (int) round($sh * $ratio);
-
-            imagecopyresampled(
-                $canvas, $src,
-                (int) (($size - $dw) / 2), (int) (($size - $dh) / 2),
-                $sx, $sy, $dw, $dh, $sw, $sh
-            );
-
+            $isLight = $rel === $contact?->logo_light_path;
+            $canvas  = $this->renderIcon($src, $size, $maskable, $isLight);
             imagepng($canvas, $cacheFile, 9);
             imagedestroy($canvas);
             imagedestroy($src);
@@ -427,6 +402,52 @@ class AppController extends Controller
             'Content-Type'  => 'image/png',
             'Cache-Control' => 'public, max-age=86400',
         ]);
+    }
+
+    /** Compose l icone carree a partir de l image du logo (GD). */
+    private function renderIcon($src, int $size, bool $maskable, bool $isLight)
+    {
+        imagealphablending($src, true);
+
+        // Beaucoup de logos sont livres avec une large marge vide. Sans la retirer,
+        // le contenu utile n occupe qu une fraction du cadre et devient illisible en
+        // petite taille. On detecte la couleur de fond aux quatre coins et on rogne les
+        // bords uniformes avant de redimensionner.
+        [$sx, $sy, $sw, $sh, $bg] = $this->trimUniformBorder($src);
+
+        // Le logo est TOUJOURS conserve en entier. Auparavant, un logo large etait
+        // recadre en carre sur son bord gauche (en supposant un symbole a gauche du
+        // texte) : le logo apparaissait coupe sur l ecran d accueil du telephone.
+
+        // Fond : la couleur de fond du logo lui-meme s il en a une (le logo se fond
+        // alors dans l icone, sans "carte" visible) ; sinon blanc pour la variante
+        // claire (logo sombre) et vert de marque pour la variante sombre (logo clair).
+        if ($bg === null) {
+            $bg = $isLight ? [0xFF, 0xFF, 0xFF] : [0x0E, 0x3B, 0x2E];
+        }
+        $canvas = imagecreatetruecolor($size, $size);
+        imagefill($canvas, 0, 0, imagecolorallocate($canvas, $bg[0], $bg[1], $bg[2]));
+        imagealphablending($canvas, true);
+
+        if ($maskable) {
+            // Android affiche seulement le disque central (rayon 40 % du cote) :
+            // la diagonale du logo doit y tenir, avec une petite marge.
+            $ratio = (0.76 * $size) / sqrt($sw * $sw + $sh * $sh);
+        } else {
+            // iOS et les lanceurs arrondissent les coins : marge de 10 % par cote.
+            $box   = 0.80 * $size;
+            $ratio = min($box / $sw, $box / $sh);
+        }
+        $dw = max(1, (int) round($sw * $ratio));
+        $dh = max(1, (int) round($sh * $ratio));
+
+        imagecopyresampled(
+            $canvas, $src,
+            (int) (($size - $dw) / 2), (int) (($size - $dh) / 2),
+            $sx, $sy, $dw, $dh, $sw, $sh
+        );
+
+        return $canvas;
     }
 
     /**
@@ -448,7 +469,15 @@ class AppController extends Controller
             imagecolorat($img, $w - 1, $h - 1),
         ];
 
-        $rgb = static fn (int $c): array => [($c >> 16) & 0xFF, ($c >> 8) & 0xFF, $c & 0xFF];
+        // Pixels (quasi) transparents : alpha GD de 0 (opaque) a 127 (transparent).
+        // Ils sont tous ramenes a une meme valeur pour que la marge transparente
+        // d un PNG soit reconnue quelle que soit la couleur "cachee" sous l alpha.
+        $rgb = static function (int $c): array {
+            if ((($c >> 24) & 0x7F) > 100) {
+                return [-1000, -1000, -1000];
+            }
+            return [($c >> 16) & 0xFF, ($c >> 8) & 0xFF, $c & 0xFF];
+        };
         $diff = static function (array $a, array $b): int {
             return abs($a[0] - $b[0]) + abs($a[1] - $b[1]) + abs($a[2] - $b[2]);
         };
@@ -457,9 +486,11 @@ class AppController extends Controller
         foreach ($corners as $c) {
             // Coins discordants : pas de marge uniforme identifiable.
             if ($diff($rgb($c), $bg) > 24) {
-                return [0, 0, $w, $h];
+                return [0, 0, $w, $h, null];
             }
         }
+        // Couleur de fond opaque du logo (null si transparent) : reprise pour l icone.
+        $bgColor = $bg[0] < 0 ? null : $bg;
 
         $tol  = 40;   // tolerance au bruit de compression
         $step = max(1, (int) floor(min($w, $h) / 400)); // echantillonnage sur grandes images
@@ -491,7 +522,7 @@ class AppController extends Controller
 
         // Rognage aberrant (image unie, ou contenu minuscule) : on garde l original.
         if ($nw < $w * 0.05 || $nh < $h * 0.05) {
-            return [0, 0, $w, $h];
+            return [0, 0, $w, $h, $bgColor];
         }
 
         // Petite respiration autour du contenu.
@@ -501,7 +532,24 @@ class AppController extends Controller
         $nw    = min($w - $left, $nw + 2 * $pad);
         $nh    = min($h - $top,  $nh + 2 * $pad);
 
-        return [$left, $top, $nw, $nh];
+        return [$left, $top, $nw, $nh, $bgColor];
+    }
+
+    /**
+     * Icones du manifeste : variantes "any" (logo entier avec marge) et "maskable"
+     * (logo reduit dans le disque central qu Android conserve). Le ?v= force les
+     * telephones a recharger l icone quand le logo ou son rendu change.
+     */
+    private function manifestIcons(): array
+    {
+        $v     = '?v=' . site_icon_version();
+        $icons = [['src' => '/site-icon-180.png' . $v, 'sizes' => '180x180', 'type' => 'image/png', 'purpose' => 'any']];
+        foreach ([192, 512] as $s) {
+            $icons[] = ['src' => "/site-icon-{$s}.png{$v}",          'sizes' => "{$s}x{$s}", 'type' => 'image/png', 'purpose' => 'any'];
+            $icons[] = ['src' => "/site-icon-maskable-{$s}.png{$v}", 'sizes' => "{$s}x{$s}", 'type' => 'image/png', 'purpose' => 'maskable'];
+        }
+
+        return $icons;
     }
 
     public function manifest()
@@ -518,34 +566,28 @@ class AppController extends Controller
             'theme_color'      => '#C6A15B',
             'lang'             => app()->getLocale(),
             'categories'       => ['finance', 'business'],
-            'icons'            => [
-                ['src' => '/site-icon-180.png', 'sizes' => '180x180', 'type' => 'image/png', 'purpose' => 'any'],
-                ['src' => '/site-icon-192.png',         'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
-                ['src' => '/site-icon-192.png',         'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'maskable'],
-                ['src' => '/site-icon-512.png',         'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
-                ['src' => '/site-icon-512.png',         'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
-            ],
+            'icons'            => $this->manifestIcons(),
             'shortcuts' => [
                 [
                     'name'       => 'Mes cartes',
                     'short_name' => 'Cartes',
                     'url'        => '/app/cards',
                     'description'=> 'Consulter mes cartes',
-                    'icons'      => [['src' => '/site-icon-192.png', 'sizes' => '192x192']],
+                    'icons'      => [['src' => '/site-icon-192.png?v=' . site_icon_version(), 'sizes' => '192x192']],
                 ],
                 [
                     'name'       => 'Virements',
                     'short_name' => 'Virements',
                     'url'        => '/app/transfers',
                     'description'=> 'Effectuer ou suivre mes virements',
-                    'icons'      => [['src' => '/site-icon-192.png', 'sizes' => '192x192']],
+                    'icons'      => [['src' => '/site-icon-192.png?v=' . site_icon_version(), 'sizes' => '192x192']],
                 ],
                 [
                     'name'       => 'Support',
                     'short_name' => 'Support',
                     'url'        => '/app/support',
                     'description'=> 'Contacter le support client',
-                    'icons'      => [['src' => '/site-icon-192.png', 'sizes' => '192x192']],
+                    'icons'      => [['src' => '/site-icon-192.png?v=' . site_icon_version(), 'sizes' => '192x192']],
                 ],
             ],
         ];
@@ -570,27 +612,21 @@ class AppController extends Controller
             'theme_color'      => '#C6A15B',
             'lang'             => app()->getLocale(),
             'categories'       => ['finance', 'business'],
-            'icons'            => [
-                ['src' => '/site-icon-180.png', 'sizes' => '180x180', 'type' => 'image/png', 'purpose' => 'any'],
-                ['src' => '/site-icon-192.png',         'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
-                ['src' => '/site-icon-192.png',         'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'maskable'],
-                ['src' => '/site-icon-512.png',         'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
-                ['src' => '/site-icon-512.png',         'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
-            ],
+            'icons'            => $this->manifestIcons(),
             'shortcuts' => [
                 [
                     'name'        => 'Tableau de bord',
                     'short_name'  => 'Dashboard',
                     'url'         => '/admin',
                     'description' => 'Vue d\'ensemble admin',
-                    'icons'       => [['src' => '/site-icon-192.png', 'sizes' => '192x192']],
+                    'icons'       => [['src' => '/site-icon-192.png?v=' . site_icon_version(), 'sizes' => '192x192']],
                 ],
                 [
                     'name'        => 'Clients',
                     'short_name'  => 'Clients',
                     'url'         => '/admin/users',
                     'description' => 'Gérer les clients',
-                    'icons'       => [['src' => '/site-icon-192.png', 'sizes' => '192x192']],
+                    'icons'       => [['src' => '/site-icon-192.png?v=' . site_icon_version(), 'sizes' => '192x192']],
                 ],
             ],
         ];

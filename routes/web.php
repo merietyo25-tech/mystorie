@@ -255,6 +255,9 @@ Route::get('/favicon.ico', fn () => app(ClientAppController::class)->siteIcon(32
 // Icone PWA generee depuis le logo televerse en admin (repli sur /images/icon-*.png).
 Route::get('/site-icon-{size}.png', [ClientAppController::class, 'siteIcon'])
     ->whereNumber('size')->name('site.icon');
+// Variante « maskable » (Android rogne l icone en cercle) : logo reduit dans la zone de securite.
+Route::get('/site-icon-maskable-{size}.png', [ClientAppController::class, 'siteIconMaskable'])
+    ->whereNumber('size')->name('site.icon.maskable');
 Route::get('/manifest.json',       [ClientAppController::class, 'manifest'])->name('pwa.manifest');
 Route::get('/admin-manifest.json', [ClientAppController::class, 'adminManifest'])->name('pwa.admin-manifest');
 Route::get('/sw.js',               [ClientAppController::class, 'serviceWorker'])->name('pwa.sw');

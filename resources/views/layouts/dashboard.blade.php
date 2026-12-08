@@ -18,10 +18,10 @@
 @else
 <link rel="manifest" href="/admin-manifest.json">
 @endauth
-<link rel="apple-touch-icon" sizes="180x180" href="/site-icon-180.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/site-icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/site-icon-180.png?v={{ site_icon_version() }}">
+<link rel="icon" type="image/png" sizes="192x192" href="/site-icon-192.png?v={{ site_icon_version() }}">
 <title>@yield('title','Dashboard') — {{ site_name() }}</title>
-<link rel="icon" type="image/png" sizes="32x32" href="/site-icon-32.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/site-icon-32.png?v={{ site_icon_version() }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1210,7 +1210,7 @@ function doInstallPwa() {
     border:1px solid rgba(198,161,91,.3)">
   <div style="display:flex;align-items:center;justify-content:space-between">
     <div style="display:flex;align-items:center;gap:.625rem">
-      <img src="/site-icon-192.png" style="width:36px;height:36px;border-radius:8px" alt="">
+      <img src="/site-icon-192.png?v={{ site_icon_version() }}" style="width:36px;height:36px;border-radius:8px" alt="">
       <div>
         <div style="font-size:.8rem;font-weight:700;color:#fff">' . site_name() . ' Admin</div>
         <div style="font-size:.68rem;color:rgba(255,255,255,.5)">Installer comme application</div>

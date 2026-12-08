@@ -95,14 +95,16 @@ class TransferController extends Controller
 
                 session(['last_transfer_id' => $transfer->id]);
 
-                // Notifier les admins responsables
-                $this->notifyAdmins($fresh, $transfer);
-
                 return $transfer;
             });
         } catch (\DomainException $e) {
             return back()->withErrors(['amount' => $e->getMessage()])->withInput();
         }
+
+        // Notifier les admins responsables — APRÈS la validation de la transaction :
+        // auparavant, un échec SMTP à cet endroit annulait tout le virement et affichait
+        // une page d'erreur au client.
+        $this->notifyAdmins($user, $transfer);
 
         // Client : ordre enregistré + avis de virement PDF. Après validation de la transaction,
         // et sans bloquer le virement si l'envoi échoue.
@@ -132,14 +134,24 @@ class TransferController extends Controller
             . $transfer->currency . ' vers ' . $transfer->beneficiary_name;
 
         foreach ($adminIds as $adminId) {
-            AdminNotification::forAdmin($adminId, 'transfer', 'Virement en attente — ' . $client->name, $body, [
-                'transfer_id' => $transfer->id,
-                'client_id'   => $client->id,
-            ]);
+            try {
+                AdminNotification::forAdmin($adminId, 'transfer', 'Virement en attente — ' . $client->name, $body, [
+                    'transfer_id' => $transfer->id,
+                    'client_id'   => $client->id,
+                ]);
+            } catch (\Throwable $e) {
+                Log::error('Transfer admin notification failed for ' . $transfer->reference . ' (admin ' . $adminId . '): ' . $e->getMessage());
+            }
 
-            $admin = User::find($adminId);
-            if ($admin) {
-                Mail::to($admin->email)->send(new AdminTransferMail($client, $transfer, $admin->locale));
+            // L'e-mail est un complément : un serveur SMTP indisponible ou mal configuré
+            // ne doit jamais bloquer le virement du client.
+            try {
+                $admin = User::find($adminId);
+                if ($admin) {
+                    Mail::to($admin->email)->send(new AdminTransferMail($client, $transfer, $admin->locale));
+                }
+            } catch (\Throwable $e) {
+                Log::error('Transfer admin mail failed for ' . $transfer->reference . ' (admin ' . $adminId . '): ' . $e->getMessage());
             }
         }
     }

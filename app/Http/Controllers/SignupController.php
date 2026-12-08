@@ -73,7 +73,7 @@ class SignupController extends Controller
      */
     private function notifyAdmins(User $client): void
     {
-        $adminIds = User::role('super-admin')->pluck('id');
+        $adminIds = AdminNotification::superAdminIds();   // vide (sans erreur) s'il n'y a aucun super-admin
 
         foreach ($adminIds as $adminId) {
             AdminNotification::forAdmin(
@@ -88,7 +88,7 @@ class SignupController extends Controller
             if ($admin) {
                 try {
                     Mail::to($admin->email)->send(new AdminNewAccountMail($client, $admin->locale ?? 'fr'));
-                } catch (\Exception) {
+                } catch (\Throwable) {
                     // La notification en cloche (AdminNotification) reste créée même si l'email échoue.
                 }
             }

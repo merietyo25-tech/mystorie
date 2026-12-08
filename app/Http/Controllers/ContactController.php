@@ -6,6 +6,7 @@ use App\Mail\ContactMail;
 use App\Mail\SubscribeMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 class ContactController extends Controller
@@ -18,12 +19,17 @@ class ContactController extends Controller
             'message' => 'required|string|min:1',
         ]);
         $data = $request->all();
-        Mail::to(site_email())->send(new ContactMail([
-            'name' => $data['name'],
-            'message' => $data['message'],
-            'email' => $data['email'],
-            'subject' => $data['subject'],
-        ]));
+        try {
+            Mail::to(site_email())->send(new ContactMail([
+                'name' => $data['name'],
+                'message' => $data['message'],
+                'email' => $data['email'],
+                'subject' => $data['subject'],
+            ]));
+        } catch (\Throwable $e) {
+            // Serveur mail indisponible : on journalise, sans page d'erreur pour le visiteur.
+            Log::error('Contact mail failed: ' . $e->getMessage());
+        }
         return back()->with('success', 'message sent successfully');
     }
 
@@ -32,9 +38,13 @@ class ContactController extends Controller
             'email' => 'required|email|min:1',
         ]);
         $data = $request->all();
-        Mail::to(site_email())->send(new SubscribeMail([
-            'email' => $data['email'],
-        ]));
+        try {
+            Mail::to(site_email())->send(new SubscribeMail([
+                'email' => $data['email'],
+            ]));
+        } catch (\Throwable $e) {
+            Log::error('Subscribe mail failed: ' . $e->getMessage());
+        }
         return back()->with('success', 'Subscription successfully completed');
     }
 

@@ -15,7 +15,6 @@ yarn-error.log
 /.idea
 /.vscode
 /tools/LibreOffice/
-composer.lock
 .env.local
 .env.production.bak
 

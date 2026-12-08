@@ -56,8 +56,16 @@ class Handler extends ExceptionHandler
                 return response()->json(['message' => $message], 413);
             }
 
-            return redirect()->back()->withInput($request->except(['id_photo_recto', 'id_photo_verso']))
-                ->withErrors(['upload' => $message]);
+            // ValidatePostSize est un middleware global : il s execute AVANT StartSession.
+            // Un withErrors() serait donc perdu (session jamais enregistree) et l utilisateur
+            // revenait sur le formulaire sans aucun message. On passe l erreur dans l URL.
+            $back = $request->headers->get('referer') ?: url('/');
+            if (parse_url($back, PHP_URL_HOST) !== $request->getHost()) {
+                $back = url('/');
+            }
+            $back .= (str_contains($back, '?') ? '&' : '?') . 'upload_too_large=1';
+
+            return redirect()->to($back);
         });
     }
 }

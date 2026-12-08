@@ -155,6 +155,12 @@
   </div>
   @endif
 
+  @if(request()->boolean('upload_too_large'))
+  <div class="ca-flash ca-flash--err" role="alert">
+    <i class="fas fa-exclamation-triangle"></i> {{ __('message.upload_too_large') }}
+  </div>
+  @endif
+
   {{-- ── CONTENU PRINCIPAL ── --}}
   <main class="ca-main @yield('main_class')" id="ca-main-content">
     @yield('content')

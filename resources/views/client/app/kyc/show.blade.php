@@ -295,15 +295,106 @@ window.kycCountry = function (initial) {
     },
   };
 };
+/* Pièces jointes : les photos prises au téléphone pèsent souvent plusieurs Mo. On les réduit
+   avant l'envoi (sinon le serveur les refuse) et on signale tout de suite un fichier invalide,
+   plutôt que de laisser le client cliquer sans résultat visible. */
+var KYC_MAX_BYTES = 5 * 1024 * 1024;           // identique à la règle serveur max:5120
+var KYC_COMPRESS_FROM = 1.5 * 1024 * 1024;     // au-delà, une photo est recompressée
+var KYC_MSG = {
+  tooLarge: @js(__('message.upload_too_large')),
+  type:     @js(__('validation.mimes', ['attribute' => '__F__', 'values' => '__V__'])),
+};
+var kycPending = 0;
+
+function kycFieldError(input, text) {
+  var group = input.closest('.kyc-form-group');
+  var el = group.querySelector('.kyc-js-error');
+  if (!text) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('span'); el.className = 'form-error kyc-js-error'; group.appendChild(el); }
+  el.textContent = text;
+}
+
+function kycCompress(file) {
+  return new Promise(function (resolve) {
+    if (!/^image\/(jpeg|png)$/.test(file.type) || file.size <= KYC_COMPRESS_FROM) return resolve(file);
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function () {
+      var max = 2000, w = img.naturalWidth, h = img.naturalHeight, r = Math.min(1, max / Math.max(w, h));
+      var c = document.createElement('canvas'); c.width = Math.round(w * r); c.height = Math.round(h * r);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(function (blob) {
+        if (!blob || blob.size >= file.size) return resolve(file);
+        resolve(new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg', lastModified: Date.now() }));
+      }, 'image/jpeg', 0.85);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+}
+
 document.querySelectorAll('.kyc-file input[type=file]').forEach(function (input) {
   input.addEventListener('change', function () {
     var txt = input.closest('.kyc-file').querySelector('.kyc-file__txt');
-    txt.textContent = input.files[0] ? input.files[0].name : txt.dataset.default;
+    var file = input.files[0];
+    kycFieldError(input, null);
+    if (!file) { txt.textContent = txt.dataset.default; return; }
+
+    var allowed = input.accept.split(',');
+    var ftype = file.type === 'image/jpg' ? 'image/jpeg' : file.type;
+    if (ftype && allowed.indexOf(ftype) === -1) {   // type vide (rare) : on laisse le serveur trancher
+      input.value = ''; txt.textContent = txt.dataset.default;
+      var label = (input.closest('.kyc-form-group').querySelector('label') || {}).textContent || '';
+      var exts  = allowed.map(function (t) { return t.split('/')[1].replace('jpeg', 'JPG').toUpperCase(); }).join(', ');
+      kycFieldError(input, KYC_MSG.type.replace('__F__', '« ' + label.replace(/\s*\*?\s*(\(.*\))?\s*$/, '').trim() + ' »').replace('__V__', exts));
+      return;
+    }
+
+    kycPending++;
+    txt.textContent = file.name + ' …';
+    kycCompress(file).then(function (out) {
+      if (out !== file && window.DataTransfer) {
+        try { var dt = new DataTransfer(); dt.items.add(out); input.files = dt.files; } catch (e) { out = file; }
+      }
+      if (out.size > KYC_MAX_BYTES) {
+        input.value = ''; txt.textContent = txt.dataset.default;
+        kycFieldError(input, KYC_MSG.tooLarge);
+      } else {
+        txt.textContent = out.name;
+      }
+    }).finally(function () { kycPending--; });
   });
 });
 document.getElementById('kyc-selfie-input')?.addEventListener('change', function (e) {
   var file = e.target.files[0], preview = document.getElementById('kyc-selfie-preview');
   if (file && file.type.indexOf('image/') === 0) { preview.src = URL.createObjectURL(file); preview.style.display = 'block'; }
 });
+
+/* Soumission : après la confirmation, bouton désactivé + « Envoi en cours… » (l'envoi des
+   photos peut prendre plusieurs secondes sur mobile). Attend la fin d'une compression en cours. */
+(function () {
+  var form = document.querySelector('form[action="{{ route('client.app.kyc.store') }}"]');
+  if (!form) return;
+  var btn = form.querySelector('.kyc-submit-btn');
+  form.addEventListener('submit', function (e) {
+    if (form.dataset.kycBusy === '1') { e.preventDefault(); return; }
+    if (form.querySelector('.kyc-js-error')) { e.preventDefault(); form.querySelector('.kyc-js-error').scrollIntoView({ block: 'center' }); return; }
+    if (kycPending > 0) {
+      e.preventDefault();
+      var wait = setInterval(function () {
+        if (kycPending > 0) return;
+        clearInterval(wait);
+        form.dataset.cxaOk = '1';
+        form.requestSubmit ? form.requestSubmit() : form.submit();
+      }, 150);
+      return;
+    }
+    form.dataset.kycBusy = '1';
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ' + @js(__('contact.sending'));
+  });
+  // Retour arrière (cache de page du navigateur) : réactiver le bouton.
+  window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
+})();
 </script>
 @endpush
